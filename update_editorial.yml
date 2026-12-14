@@ -1,0 +1,40 @@
+name: Daily Editorial Auto Updater
+
+on:
+  schedule:
+    # 매일 UTC 00:00 = 한국시간(KST) 오전 09:00 실행
+    - cron: '0 0 * * *'
+  # 선생님이 원할 때 GitHub 화면에서 'Run workflow' 버튼으로 수동 실행 가능
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-editorial:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 환경 설정
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 필수 라이브러리 설치
+        run: pip install feedparser beautifulsoup4 requests google-genai
+
+      - name: 최신 사설 수집 및 JSON 업데이트 실행
+        env:
+          # GitHub Repository Secrets에 GEMINI_API_KEY 등록 시 AI 어휘/힌트 자동 생성
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python fetch_editorial.py
+
+      - name: 업데이트된 today_editorial.json 자동 커밋 및 배포
+        run: |
+          git config --global user.name "Editorial Bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add today_editorial.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: 오늘의 신문 사설 자동 업데이트 ($(date +'%Y-%m-%d'))"
+          git push

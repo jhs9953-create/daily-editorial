@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>매일 사설 &amp; 문해력 워크숍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --text-main: #1F2421;
+      --text-muted: #5A625E;
+      --accent: #1B4332;
+      --accent-light: #E8F1EC;
+      --highlight: #D8F3DC;
+      --border: #E2DDD5;
+      --font-sans: 'Noto Sans KR', sans-serif;
+      --font-serif: 'Noto Serif KR', serif;
+      --article-size: 17px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+
+    /* 상단 헤더 */
+    header {
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--text-main);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2D6A4F;
+    }
+
+    /* 메인 레이아웃 */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    /* 사설 영역 */
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .tag.accent { background: var(--accent); color: #fff; }
+
+    .font-controls button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .font-controls button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .editorial-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      color: #111;
+    }
+    .editorial-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .orig-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .editorial-body {
+      font-family: var(--font-serif);
+      font-size: var(--article-size);
+      line-height: 1.9;
+      color: #222;
+    }
+    .editorial-body p { margin-bottom: 18px; }
+    .vocab-word {
+      background-color: var(--highlight);
+      border-bottom: 2px solid #40916C;
+      padding: 0 3px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .vocab-word:hover { background-color: #B7E4C7; }
+
+    .notice-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 우측 도구 영역 */
+    .side-stack { display: flex; flex-direction: column; gap: 20px; }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-outline {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .dict-result {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .dict-result h4 { font-size: 1rem; color: var(--accent); margin-bottom: 6px; }
+    .dict-result p { margin-bottom: 6px; }
+
+    .saved-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 3단계 워크시트 */
+    .step-group { margin-bottom: 14px; }
+    .step-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .step-group textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+    .student-info {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .student-info input {
+      width: 50%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>매일 사설 &amp; 문해력 워크숍</h1>
+      <p>중학교 디지털 미디어 문해교육 · 매일 오전 09:00 자동 추천</p>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span id="update-status">오늘의 사설 불러오는 중...</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 좌측: 오늘의 추천 사설 -->
+  <section class="card">
+    <div class="meta-bar">
+      <div class="tags" id="tag-container">
+        <span class="tag accent">로딩 중</span>
+      </div>
+      <div class="font-controls">
+        <button onclick="setFontSize(15, this)">작게</button>
+        <button class="active" onclick="setFontSize(17, this)">보통</button>
+        <button onclick="setFontSize(20, this)">크게</button>
+      </div>
+    </div>
+
+    <h2 class="editorial-title" id="ed-title">오늘의 사설을 불러오고 있습니다...</h2>
+    <div class="editorial-sub">
+      <span id="ed-meta">언론사 · 날짜</span>
+      <a id="ed-link" class="orig-link" href="#" target="_blank" rel="noopener">언론사 원문 전체보기 ↗</a>
+    </div>
+
+    <article class="editorial-body" id="ed-body"></article>
+
+    <div class="notice-box">
+      💡 <strong>학습 팁:</strong> 본문의 <span style="background:var(--highlight); padding:0 4px; font-weight:700;">초록색 밑줄 단어</span>를 클릭하거나, 모르는 단어를 마우스로 드래그하면 오른쪽 사전에서 문맥 풀이를 바로 확인할 수 있습니다. (저작권 보호를 위해 핵심 문단 발췌 및 원문 링크를 제공합니다.)
+    </div>
+  </section>
+
+  <!-- 우측: 어휘 사전 + 3단계 문해력 워크시트 -->
+  <aside class="side-stack">
+    <!-- 어휘 사전 카드 -->
+    <div class="card">
+      <div class="section-title">
+        <span>📖 문맥 기반 스마트 어휘 사전</span>
+      </div>
+      <div class="search-row">
+        <input type="text" id="vocab-input" placeholder="모르는 단어를 입력하거나 본문에서 클릭" onkeydown="if(event.key==='Enter') lookupWord()" />
+        <button class="btn" onclick="lookupWord()">뜻 찾기</button>
+      </div>
+      <div class="dict-result" id="dict-box">
+        <h4>단어를 선택해 보세요</h4>
+        <p>본문에서 강조된 어휘를 누르거나 검색창에 단어를 입력하면 사전적 의미와 이 글에서의 쉬운 풀이를 보여줍니다.</p>
+      </div>
+      <div>
+        <strong style="font-size:0.82rem; color:var(--text-muted);">📌 오늘 내가 찾은 단어장:</strong>
+        <div class="saved-chips" id="saved-words"></div>
+      </div>
+    </div>
+
+    <!-- 3단계 워크시트 카드 -->
+    <div class="card">
+      <div class="section-title">
+        <span>✍️ 미디어 문해력 3단계 생각 정리</span>
+      </div>
+      <div class="student-info">
+        <input type="text" id="stu-id" placeholder="학번 (예: 20315)" />
+        <input type="text" id="stu-name" placeholder="이름 (예: 김민준)" />
+      </div>
+
+      <div class="step-group">
+        <label>1단계 [사실 확인] 이 사설이 다루는 핵심 사건은 무엇인가요?</label>
+        <div class="hint-text" id="hint-1">힌트 로딩 중...</div>
+        <textarea id="ans-1" placeholder="글에 나타난 객관적인 사실(팩트)을 한 문장으로 적어보세요."></textarea>
+      </div>
+
+      <div class="step-group">
+        <label>2단계 [주장과 근거] 글쓴이의 핵심 주장과 근거는 무엇인가요?</label>
+        <div class="hint-text" id="hint-2">힌트 로딩 중...</div>
+        <textarea id="ans-2" placeholder="글쓴이가 강조하는 주장과 이를 뒷받침하는 이유를 정리해 보세요."></textarea>
+      </div>
+
+      <div class="step-group">
+        <label>3단계 [비판적 사고] 다른 관점에서는 어떤 반론을 제기할 수 있을까요?</label>
+        <div class="hint-text" id="hint-3">힌트 로딩 중...</div>
+        <textarea id="ans-3" placeholder="반대 입장이나 보완해야 할 점을 자유롭게 써 보세요."></textarea>
+      </div>
+
+      <button class="btn" style="width:100%;" onclick="copyReport()">📋 수행평가·교과세특 제출용 결과 복사하기</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+  // GitHub Actions가 갱신하기 전이나 로컬 테스트 시 사용할 기본 폴백 데이터
+  const FALLBACK_EDITORIAL = {
+    updated_at: "매일 오전 09:00 자동 갱신",
+    date_label: "샘플 미리보기 모드",
+    press: "교육청 문해력 샘플",
+    subject: "사회 · 정보 융합",
+    concepts: ["#알고리즘", "#자기조절", "#디지털시민윤리"],
+    title: "추천 알고리즘의 편리함 뒤편, 청소년의 ‘스스로 선택할 권리’를 묻다",
+    original_url: "https://www.hani.co.kr/rss/editorial/",
+    paragraphs: [
+      "스마트폰을 켜자마자 우리가 좋아하는 영상과 뉴스가 끝없이 이어진다. 인공지능 기반 추천 알고리즘이 사용자의 시청 기록과 체류 시간을 정밀하게 분석해 맞춤형 콘텐츠를 배열하기 때문이다. 편리함은 커졌지만, 이용자가 스스로 정보를 탐색하고 판단할 기회는 점점 줄어들고 있다.",
+      "특히 가치관이 형성되는 시기의 청소년에게 편향된 정보 노출은 심각한 부작용을 낳는다. 자극적인 제목과 단편적인 주장만 반복해서 접하다 보면, 다양한 관점을 비교하는 비판적 사고력이 약화되고 자신의 생각만 옳다고 믿는 확증편향에 빠지기 쉽다.",
+      "따라서 학교 현장에서는 단순한 디지털 기기 활용법을 넘어, 알고리즘의 작동 원리를 이해하고 정보를 주체적으로 선별하는 미디어 문해교육을 강화해야 한다. 기술의 편리함에 길들여지는 소비자가 아니라, 스스로 질문하고 검증하는 시민으로 성장할 수 있도록 돕는 교육적 전환이 시급하다."
+    ],
+    vocabulary: {
+      "알고리즘": {
+        "dict": "어떤 문제를 해결하기 위해 입력된 자료를 토대로 원하는 출력을 유도하여 내는 규칙의 집합.",
+        "context": "유튜브나 포털이 내가 좋아할 만한 영상을 자동으로 골라 추천해 주는 컴퓨터 계산 규칙.",
+        "example": "SNS 알고리즘 때문에 비슷한 주제의 영상만 계속 추천받았다."
+      },
+      "편향": {
+        "dict": "한쪽으로 치우침.",
+        "context": "여러 의견 중 특정한 한쪽 관점에만 정보가 쏠려 있는 상태.",
+        "example": "균형 잡힌 시각을 가지려면 편향된 뉴스만 보지 않도록 주의해야 한다."
+      },
+      "확증편향": {
+        "dict": "자신의 신념과 일치하는 정보는 받아들이고 신념과 일치하지 않는 정보는 무시하는 경향.",
+        "context": "원래 내가 믿고 있던 생각에 맞는 이야기만 골라 믿으려는 마음의 습관.",
+        "example": "확증편향에서 벗어나려면 반대 입장의 글도 끝까지 읽어 보아야 한다."
+      },
+      "주체적": {
+        "dict": "어떤 일의 주체가 되어 스스로 판단하고 행동하는 것.",
+        "context": "남이나 기계가 시키는 대로 끌려가지 않고 내가 중심이 되어 결정하는 태도.",
+        "example": "정보를 주체적으로 선별해 읽는 습관이 중요하다."
+      }
+    },
+    hints: {
+      "step1": "스마트폰의 추천 알고리즘이 청소년의 정보 이용 방식에 어떤 영향을 주고 있나요?",
+      "step2": "글쓴이는 학교에서 어떤 교육이 강화되어야 한다고 주장하나요?",
+      "step3": "추천 알고리즘이 맞춤형 학습이나 정보 탐색 시간을 줄여주는 긍정적 측면도 있지 않을까요?"
+    }
+  };
+
+  let currentData = FALLBACK_EDITORIAL;
+  let savedSet = new Set();
+
+  async function initApp() {
+    try {
+      // GitHub Pages에 자동 배포된 today_editorial.json 호출 (캐시 방지 파라미터 포함)
+      const res = await fetch(`./today_editorial.json?t=${Date.now()}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.title && json.paragraphs) {
+          currentData = json;
+        }
+      }
+    } catch (e) {
+      console.log("로컬 또는 초기 상태: 기본 샘플 사설을 표시합니다.");
+    }
+    renderEditorial(currentData);
+  }
+
+  function renderEditorial(data) {
+    document.getElementById("update-status").textContent = `갱신: ${data.updated_at}`;
+    document.getElementById("ed-title").textContent = data.title;
+    document.getElementById("ed-meta").textContent = `${data.press} · ${data.date_label}`;
+    document.getElementById("ed-link").href = data.original_url || "#";
+
+    // 태그 렌더링
+    const tagBox = document.getElementById("tag-container");
+    tagBox.innerHTML = `<span class="tag accent">${data.subject}</span>` +
+      (data.concepts || []).map(c => `<span class="tag">${c}</span>`).join("");
+
+    // 본문 렌더링 (등록된 핵심 어휘 자동 하이라이트)
+    const bodyEl = document.getElementById("ed-body");
+    const vocabKeys = Object.keys(data.vocabulary || {});
+    bodyEl.innerHTML = data.paragraphs.map(para => {
+      let html = para;
+      vocabKeys.forEach(word => {
+        const regex = new RegExp(`(${word})`, "g");
+        html = html.replace(regex, `<span class="vocab-word" onclick="selectWord('$1')">$1</span>`);
+      });
+      return `<p>${html}</p>`;
+    }).join("");
+
+    // 힌트 렌더링
+    document.getElementById("hint-1").textContent = "💡 힌트: " + (data.hints?.step1 || "");
+    document.getElementById("hint-2").textContent = "💡 힌트: " + (data.hints?.step2 || "");
+    document.getElementById("hint-3").textContent = "💡 힌트: " + (data.hints?.step3 || "");
+  }
+
+  function selectWord(word) {
+    document.getElementById("vocab-input").value = word;
+    lookupWord();
+  }
+
+  function lookupWord() {
+    const raw = document.getElementById("vocab-input").value.trim();
+    if (!raw) return;
+    const dictBox = document.getElementById("dict-box");
+    const entry = currentData.vocabulary?.[raw];
+
+    if (entry) {
+      dictBox.innerHTML = `
+        <h4>${raw}</h4>
+        <p><strong>📘 사전 뜻:</strong> ${entry.dict}</p>
+        <p><strong>🌱 문맥 풀이:</strong> ${entry.context}</p>
+        <p><strong>✏️ 예문:</strong> ${entry.example}</p>
+      `;
+    } else {
+      dictBox.innerHTML = `
+        <h4>${raw}</h4>
+        <p>기본 추천 어휘 목록에 없는 단어입니다. 아래 외부 사전에서 바로 뜻을 확인해 보세요!</p>
+        <p><a class="orig-link" href="https://ko.dict.naver.com/#/search?query=${encodeURIComponent(raw)}" target="_blank" rel="noopener">네이버 국어사전에서 '${raw}' 검색하기 ↗</a></p>
+      `;
+    }
+
+    savedSet.add(raw);
+    renderSavedWords();
+  }
+
+  function renderSavedWords() {
+    const container = document.getElementById("saved-words");
+    container.innerHTML = Array.from(savedSet)
+      .map(w => `<span class="chip" onclick="selectWord('${w}')">${w}</span>`)
+      .join("");
+  }
+
+  // 본문 텍스트 드래그 시 자동 검색창 입력
+  document.addEventListener("mouseup", () => {
+    const selected = window.getSelection().toString().trim();
+    if (selected && selected.length >= 2 && selected.length <= 10 && !selected.includes(" ")) {
+      document.getElementById("vocab-input").value = selected;
+      lookupWord();
+    }
+  });
+
+  function setFontSize(size, btn) {
+    document.documentElement.style.setProperty("--article-size", size + "px");
+    document.querySelectorAll(".font-controls button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function copyReport() {
+    const stuId = document.getElementById("stu-id").value.trim() || "미입력";
+    const stuName = document.getElementById("stu-name").value.trim() || "미입력";
+    const a1 = document.getElementById("ans-1").value.trim() || "(작성 내용 없음)";
+    const a2 = document.getElementById("ans-2").value.trim() || "(작성 내용 없음)";
+    const a3 = document.getElementById("ans-3").value.trim() || "(작성 내용 없음)";
+    const words = Array.from(savedSet).join(", ") || "없음";
+
+    const report = `[매일 사설 & 문해력 워크숍 학습 결과]
+- 학번/이름: ${stuId} ${stuName}
+- 읽은 사설: [${currentData.press}] ${currentData.title}
+- 스스로 찾은 어휘: ${words}
+
+1. 핵심 사실(팩트): ${a1}
+2. 글쓴이의 주장과 근거: ${a2}
+3. 비판적 반론 생각하기: ${a3}`;
+
+    navigator.clipboard.writeText(report).then(() => {
+      alert("학습 결과가 클립보드에 복사되었습니다! 클래스룸이나 패들렛에 바로 붙여넣기 하세요.");
+    });
+  }
+
+  initApp();
+</script>
+</body>
+</html>
