@@ -64,8 +64,6 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      <!-- 상단 상태 배지 바로 옆에 추가할 버튼 -->
-<button class="btn btn-outline" onclick="switchNextEditorial()">🔄 다른 사설 받아오기 (<span id="ed-index-badge">1/1</span>)</button>
     }
     .status-badge {
       display: inline-flex;
@@ -405,13 +403,16 @@
   <div class="header-inner">
     <div class="brand">
       <h1>매일 사설 &amp; 문해력 워크숍</h1>
-      <p>중학교 디지털 미디어 문해교육 · 매일 오전 09:00 자동 추천</p>
+      <p>중학교 디지털 미디어 문해교육 · 매일 오전 08:00 자동 추천</p>
     </div>
     <div class="header-actions">
       <div class="status-badge">
         <span class="status-dot"></span>
         <span id="update-status">오늘의 사설 불러오는 중...</span>
       </div>
+
+      <!-- 다른 사설로 즉시 전환 버튼 -->
+      <button class="btn btn-outline" onclick="switchNextEditorial()">🔄 다른 사설 받아오기 (<span id="ed-index-badge">1/1</span>)</button>
 
       <!-- 로그인 전 영역 -->
       <div id="auth-logged-out">
@@ -553,16 +554,15 @@
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDocs, collection, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // ★ 아래 firebaseConfig를 1단계 5번에서 복사한 본인의 Firebase 설정 값으로 교체하세요!
- const firebaseConfig = {
-  apiKey: "AIzaSyCWUTCjaxi3cvt7JsPtAaduDFOuICHpv0Y",
-  authDomain: "daily-editorial.firebaseapp.com",
-  projectId: "daily-editorial",
-  storageBucket: "daily-editorial.firebasestorage.app",
-  messagingSenderId: "872133351671",
-  appId: "1:872133351671:web:56061f030efb56244d5bf2"
-};
-
+  // ★ 아래 firebaseConfig를 본인의 Firebase 설정 값으로 교체하세요!
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
 
   let auth, db, provider;
   let currentUser = null;
@@ -629,7 +629,7 @@
     btn.textContent = "저장 중...";
 
     try {
-      const todayKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+      const todayKey = new Date().toISOString().slice(0, 10);
       const docId = `${todayKey}_${window.currentEditorialData.title.slice(0, 15)}`;
       const recordRef = doc(db, "users", currentUser.uid, "records", docId);
 
@@ -721,16 +721,16 @@
   };
 </script>
 
-<!-- 기존 사설 로딩 및 사전 스크립트 -->
+<!-- 사설 목록 로딩 및 전환/사전 스크립트 -->
 <script>
   const FALLBACK_EDITORIAL = {
-    updated_at: "매일 오전 09:00 자동 갱신",
+    updated_at: "매일 오전 08:00 자동 갱신",
     date_label: "추천 사설 아카이브",
     press: "문해력 워크숍 추천",
     subject: "사회 · 정보 융합",
     concepts: ["#알고리즘", "#자기조절", "#디지털시민윤리"],
     title: "추천 알고리즘의 편리함 뒤편, 청소년의 ‘스스로 선택할 권리’를 묻다",
-    original_url: "https://www.hani.co.kr/rss/editorial/",
+    original_url: "https://www.hani.co.kr/rss/opinion/",
     paragraphs: [
       "스마트폰을 켜자마자 우리가 좋아하는 영상과 뉴스가 끝없이 이어진다. 인공지능 기반 추천 알고리즘이 사용자의 시청 기록과 체류 시간을 정밀하게 분석해 맞춤형 콘텐츠를 배열하기 때문이다. 편리함은 커졌지만, 이용자가 스스로 정보를 탐색하고 판단할 기회는 점점 줄어들고 있다.",
       "특히 가치관이 형성되는 시기의 청소년에게 편향된 정보 노출은 심각한 부작용을 낳는다. 자극적인 제목과 단편적인 주장만 반복해서 접하다 보면, 다양한 관점을 비교하는 비판적 사고력이 약화되고 자신의 생각만 옳다고 믿는 확증편향에 빠지기 쉽다.",
@@ -765,6 +765,8 @@
     }
   };
 
+  let editorialList = [FALLBACK_EDITORIAL];
+  let currentIdx = 0;
   window.currentEditorialData = FALLBACK_EDITORIAL;
   window.savedVocabSet = new Set();
 
@@ -773,15 +775,32 @@
       const res = await fetch(`./today_editorial.json?t=${Date.now()}`);
       if (res.ok) {
         const json = await res.json();
-        if (json && json.title && json.paragraphs) {
-          window.currentEditorialData = json;
+        if (json.items && json.items.length > 0) {
+          editorialList = json.items;
+        } else if (json.title) {
+          editorialList = [json];
         }
       }
     } catch (e) {
       console.log("기본 사설 표시");
     }
+    showEditorialByIndex(0);
+  }
+
+  function showEditorialByIndex(idx) {
+    currentIdx = idx % editorialList.length;
+    window.currentEditorialData = editorialList[currentIdx];
+    document.getElementById("ed-index-badge").textContent = `${currentIdx + 1}/${editorialList.length}`;
     renderEditorial(window.currentEditorialData);
   }
+
+  window.switchNextEditorial = function() {
+    if (editorialList.length <= 1) {
+      alert("현재 불러올 수 있는 추가 사설이 1편뿐입니다. GitHub Actions를 실행해 여러 언론사 사설을 수집해 주세요!");
+      return;
+    }
+    showEditorialByIndex(currentIdx + 1);
+  };
 
   function renderEditorial(data) {
     document.getElementById("update-status").textContent = `갱신: ${data.updated_at}`;
