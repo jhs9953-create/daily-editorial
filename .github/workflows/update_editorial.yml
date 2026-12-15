@@ -3,7 +3,7 @@ name: Daily Editorial Auto Updater
 on:
   schedule:
     # 매일 UTC 00:00 = 한국시간(KST) 오전 09:00 실행
-    - cron: '5 1 * * *'
+    - cron: '12 1 * * *'
   # 선생님이 원할 때 GitHub 화면에서 'Run workflow' 버튼으로 수동 실행 가능
   workflow_dispatch:
 
